@@ -1,4 +1,6 @@
+from altproject.core.tokenizer import Tokenizer
 from typing import ClassVar
+
 
 class SyllableParseError(Exception):
     def __init__(self, reason: str, word: str | None = None, idx: int | None = None):
@@ -15,6 +17,7 @@ class SyllableParseError(Exception):
 class Syllabifier:
     IRREGULAR_WORDS: ClassVar[dict[str, list[str]]] = {
         "mga": ["ma", "nga"],
+        "ng": ["nang"],
     }
 
     def __init__(self):
@@ -40,18 +43,8 @@ class Syllabifier:
         self._idx = -1
         return self._parse_word()
 
-    def _to_grapheme(self, word: str) -> str:
-        graphemes = []
-        i = 0
-        n = len(word)
-        while i < n:
-            if i + 1 < n and word[i] == "n" and word[i + 1] == "g":
-                graphemes.append("ng")
-                i += 2
-                continue
-            graphemes.append(word[i])
-            i += 1
-        return graphemes
+    def _to_grapheme(self, word: str) -> list[str]:
+        return Tokenizer.to_grapheme(word)
 
     def _peek(self, k=1) -> str | None:
         if (self._idx + k) >= len(self._grapheme):

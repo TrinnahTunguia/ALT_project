@@ -1,5 +1,6 @@
-from altproject.core.tokenizer import Tokenizer
 from altproject.core.syllable import Syllabifier
+from altproject.core.tokenizer import Tokenizer
+
 
 def main() -> None:
     syllabifier = Syllabifier()
