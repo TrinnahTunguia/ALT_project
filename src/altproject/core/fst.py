@@ -1,7 +1,6 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
-from altproject.core.syllable import Syllabifier
 from altproject.core.tokenizer import Tokenizer
 
 
@@ -42,13 +41,16 @@ class NondeterministicMealyMachine[OutputT]:
         for move in inputs:
             nxt = set()
             for state, out in active:
-                for t in self.delta.get((state, move), []):
-                    nxt.add((t.next_state, out + t.output))
+                try:
+                    for t in self.delta[(state, move)]:
+                        nxt.add((t.next_state, out + t.output))
+                except KeyError:
+                    raise TransitionError(f"Could not transition from '{state}' on '{move}'")
             active = nxt
 
         return {out for _, out in active}
 
-class SyllableFilToBaybayinFST:
+class FilipinoToBaybayinFST:
     VOWELS: ClassVar[dict[str, str]] = {"a": "ᜀ", "e": "ᜁ", "i": "ᜁ", "o": "ᜂ", "u": "ᜂ"}
     CONSONANTS: ClassVar[dict[str, str]] = {
         "b": "ᜊ",
@@ -201,26 +203,5 @@ class BaybayinToFilipinoFST:
             delta=delta,
         )
 
-    def from_sentence(self, sentence: str) -> list[str]:
-        words = sentence.split(" ")
-
-        candidates = []
-
-        for word in words:
-            candidate = self.machine.run(word)
-            candidates.append(candidate)
-
-        return candidates
-
-test = Tokenizer.from_filipino("ang mga tao ay lumilipad")
-baybayin = []
-
-for tok in test:
-    syllabified = Syllabifier().syllabify_word(tok)
-
-    baybayin.append("".join(SyllableFilToBaybayinFST().from_syllables(syllabified)))
-
-baybayin = " ".join(baybayin)
-
-print(baybayin)
-print(BaybayinToFilipinoFST().from_sentence(baybayin))
+    def from_word(self, word: list[str]) -> list[str]:
+        return self.machine.run(word)

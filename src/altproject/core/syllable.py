@@ -1,5 +1,10 @@
-from altproject.core.tokenizer import Tokenizer
-from typing import ClassVar
+from typing import (
+    TYPE_CHECKING,
+    ClassVar,
+)
+
+if TYPE_CHECKING:
+    from altproject.core.tokenizer import Token
 
 
 class SyllableParseError(Exception):
@@ -13,64 +18,55 @@ class SyllableParseError(Exception):
             message = f"Failed to syllabify {word} at index {idx}: {reason}"
         super().__init__(message)
 
-# Word syllabifier
+# Token syllabifier
 class Syllabifier:
-    IRREGULAR_WORDS: ClassVar[dict[str, list[str]]] = {
-        "mga": ["ma", "nga"],
-        "ng": ["nang"],
+    PATINIG: ClassVar = {
+        "a", "e", "i", "o", "u",
+    }
+    KATINIG: ClassVar = {
+        "b", "c", "d", "f", "g", "h", "j", "k", "l", "m", "n", "ng", "ñ", "p", "q", "r", "s", "t", "v", "w", "x", "y", "z",
+    }
+    CLUSTER: ClassVar = {
+        "bl", "br", "dr", "dy", "fl", "fr", "gl", "gr", "kl", "kr", "kw", "pl", "pr", "pw", "py", "sw", "sy", "tr", "ts", "tw", "ty",
     }
 
     def __init__(self):
-        self.patinig = {
-            "a", "e", "i", "o", "u",
-        }
-        self.katinig = {
-            "b", "c", "d", "f", "g", "h", "j", "k", "l", "m", "n", "ng", "ñ", "p", "q", "r", "s", "t", "v", "w", "x", "y", "z",
-        }
-        self.cluster = {
-            "bl", "br", "dr", "dy", "fl", "fr", "gl", "gr", "kl", "kr", "kw", "pl", "pr", "pw", "py", "sw", "sy", "tr", "ts", "tw", "ty",
-        }
         self._word = None
-        self._grapheme = None
         self._idx = -1
 
-    def syllabify_word(self, word: str) -> list[str]:
-        if Syllabifier.IRREGULAR_WORDS.get(word):
-            return Syllabifier.IRREGULAR_WORDS[word]
-
+    def from_word(self, word: Token) -> list[str]:
         self._word = word
-        self._grapheme = self._to_grapheme(word)
         self._idx = -1
         return self._parse_word()
 
-    def _to_grapheme(self, word: str) -> list[str]:
-        return Tokenizer.to_grapheme(word)
+    def from_words(self, words: list[Token]) -> list[list[str]]:
+        return [self.from_word(word) for word in words] 
 
     def _peek(self, k=1) -> str | None:
-        if (self._idx + k) >= len(self._grapheme):
+        if (self._idx + k) >= len(self._word):
             return None
 
-        return self._grapheme[self._idx + k]
+        return self._word[self._idx + k]
 
     def _next(self) -> str | None:
         self._idx += 1
 
-        if self._idx >= len(self._grapheme):
+        if self._idx >= len(self._word):
             return None
 
-        return self._grapheme[self._idx]
+        return self._word[self._idx]
 
     def _is_patinig(self, c: str) -> bool:
-        return (c in self.patinig)
+        return (c in self.PATINIG)
 
     def _is_katinig(self, c: str) -> bool:
-        return (c in self.katinig)
+        return (c in self.KATINIG)
 
     def _is_cluster(self, c1: str, c2: str) -> bool:
         if c1 is None or c2 is None:
             return False
 
-        return ((c1 + c2) in self.cluster)
+        return ((c1 + c2) in self.CLUSTER)
 
     def _expect(self, predicate: bool, reason: str):
         if predicate:
@@ -78,7 +74,7 @@ class Syllabifier:
         raise SyllableParseError(reason, word = self._word, idx = self._idx)
 
     def _parse_word(self):
-        # S -> Word
+        # S -> Token
         # Word -> Syllable Word | Syllable
         # Syllable -> Onset Nucleus Coda
         # Onset -> ε | K | Cluster

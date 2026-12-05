@@ -1,25 +1,7 @@
-from altproject.core.syllable import Syllabifier
-from altproject.core.tokenizer import Tokenizer
+from altproject.pipeline import Pipeline
 
 
 def main() -> None:
-    syllabifier = Syllabifier()
-    words = [
-        "aklat",
-        "sobre",
-        "eksperto",
-        "templo",
-        "kontrol",
-        "ekstra",
-        "transkripsiyon",
-        "nakikipagtrabaho",
-        "pinagsusumikapan",
-        "nakapagpapabagabag",
-        "magpapakadalubhasa",
-        "magtatransport",
-        "piprituhin",
-        "talagang",
-    ]
-    for word in words:
-        syllables = syllabifier.syllabify_word(word)
-        print(syllables)
+    pipeline = Pipeline()
+    baybayin = pipeline.from_filipino("1, 2, 3, ngayon, kanya kanya na!")
+    print(baybayin)

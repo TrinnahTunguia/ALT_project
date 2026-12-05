@@ -1,0 +1,73 @@
+@import "@fontsource-variable/google-sans-flex/opsz.css";
+@import "tailwindcss";
+
+@import "m3-svelte/etc/styles.css";
+@import "m3-svelte/etc/recommended-styles.css";
+@function --m3-density(--size) {
+  result: var(--size);
+}
+:root {
+  color-scheme: light dark;
+}
+@layer tokens {
+  :root {
+    --m3c-surface: light-dark(#fff8f5, #120d08);
+    --m3c-surface-dim: light-dark(#ead7c7, #120d08);
+    --m3c-surface-bright: light-dark(#fff8f5, #352a20);
+    --m3c-surface-container-lowest: light-dark(#fff, #000);
+    --m3c-surface-container-low: light-dark(#fff1e7, #19120c);
+    --m3c-surface-container: light-dark(#fcebde, #201810);
+    --m3c-surface-container-high: light-dark(#f7e5d7, #271e15);
+    --m3c-surface-container-highest: light-dark(#f3dfcf, #2e241a);
+    --m3c-on-surface: light-dark(#31261c, #fff);
+    --m3c-on-surface-variant: light-dark(#55483c, #c3b2a3);
+    --m3c-outline: light-dark(#726357, #98887b);
+    --m3c-outline-variant: light-dark(#948476, #76685b);
+    --m3c-inverse-surface: light-dark(#120d08, #fff8f5);
+    --m3c-inverse-on-surface: light-dark(#c3b8af, #463e38);
+    --m3c-primary: light-dark(#6a400f, #efbd8d);
+    --m3c-primary-dim: light-dark(#5d3504, #dbaa7b);
+    --m3c-on-primary: light-dark(#ffdaba, #52320d);
+    --m3c-primary-container: light-dark(#9b6a36, #8a6239);
+    --m3c-on-primary-container: #fff;
+    --m3c-primary-fixed: light-dark(#9b6a36, #dbaa7b);
+    --m3c-primary-fixed-dim: light-dark(#8d5e2b, #cc9d6f);
+    --m3c-on-primary-fixed: light-dark(#fff, #000);
+    --m3c-on-primary-fixed-variant: light-dark(#fff, #391e00);
+    --m3c-inverse-primary: light-dark(#fdc083, #755029);
+    --m3c-secondary: light-dark(#5c462f, #e1c1a4);
+    --m3c-secondary-dim: light-dark(#503a25, #d3b397);
+    --m3c-on-secondary: light-dark(#fddbbd, #4a3520);
+    --m3c-secondary-container: light-dark(#8a7057, #7f654d);
+    --m3c-on-secondary-container: #fff;
+    --m3c-secondary-fixed: light-dark(#8a7057, #ffdcbe);
+    --m3c-secondary-fixed-dim: light-dark(#7d634b, #f0ceb1);
+    --m3c-on-secondary-fixed: light-dark(#fff, #382511);
+    --m3c-on-secondary-fixed-variant: light-dark(#fff, #59422c);
+    --m3c-tertiary: light-dark(#4b4d19, #fdfdb9);
+    --m3c-tertiary-dim: light-dark(#40410f, #e6e6a4);
+    --m3c-on-tertiary: light-dark(#e4e5a2, #595b26);
+    --m3c-tertiary-container: light-dark(#767840, #efefab);
+    --m3c-on-tertiary-container: light-dark(#fff, #51521f);
+    --m3c-tertiary-fixed: light-dark(#767840, #fafbb6);
+    --m3c-tertiary-fixed-dim: light-dark(#6a6b35, #ececa9);
+    --m3c-on-tertiary-fixed: light-dark(#fff, #373806);
+    --m3c-on-tertiary-fixed-variant: light-dark(#fff, #545521);
+    --m3c-error: light-dark(#8a260e, #ff9075);
+    --m3c-error-dim: light-dark(#791903, #fd7a5a);
+    --m3c-on-error: light-dark(#ffd8cf, #510c00);
+    --m3c-error-container: light-dark(#c44f34, #b6462b);
+    --m3c-on-error-container: #fff;
+    --m3c-shadow: #000;
+    --m3c-scrim: #000;
+    --m3c-on-on-primary: light-dark(#6a400f, #efbd8d);
+    --m3c-primary-container-subtle: light-dark(#ffd2a8, #432502);
+    --m3c-on-primary-container-subtle: light-dark(#653c0a, #dcab7d);
+    --m3c-secondary-container-subtle: light-dark(#f6d4b6, #3c2814);
+    --m3c-on-secondary-container-subtle: light-dark(#58412b, #ceaf93);
+    --m3c-tertiary-container-subtle: light-dark(#ddde9c, #2d2e00);
+    --m3c-on-tertiary-container-subtle: light-dark(#474815, #b8b87a);
+    --m3c-error-container-subtle: light-dark(#ffcfc4, #5a0e00);
+    --m3c-on-error-container-subtle: light-dark(#842209, #ff9a82);
+  }
+}
