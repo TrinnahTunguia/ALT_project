@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
-from altproject.core.tokenizer import Tokenizer, Token
+from altproject.core.tokenizer import Token, Tokenizer
 
 
 class TransitionError(Exception):

@@ -1,7 +1,7 @@
 from pathlib import Path
-import pandas as pd
-import numpy as np
 
+import numpy as np
+import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SKETCH_ENGINE_DATA_PATH = PROJECT_ROOT / "data" / "dataset_sketch_engine.csv"

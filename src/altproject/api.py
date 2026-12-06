@@ -1,11 +1,9 @@
-
 from fastapi import FastAPI
 from pydantic import BaseModel
 
 from altproject.pipeline import Pipeline
 
 app = FastAPI(title="Baybayin Transliteration API")
-
 pipeline = Pipeline()
 
 
@@ -28,7 +26,6 @@ def health_check():
 # Filipino to Baybayin
 @app.post("/api/filipino-to-baybayin")
 def filipino_to_baybayin(request: TransliterationRequest):
-
     result = pipeline.from_filipino(request.text)
 
     return {
@@ -40,7 +37,6 @@ def filipino_to_baybayin(request: TransliterationRequest):
 # Baybayin to Filipino
 @app.post("/api/baybayin-to-filipino")
 def baybayin_to_filipino(request: BaybayinRequest):
-
     result = pipeline.from_baybayin(
         request.text,
         request.top_k

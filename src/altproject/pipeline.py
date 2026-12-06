@@ -1,9 +1,11 @@
+from altproject.core.fst import (
+    BaybayinToFilipinoFST,
+    FilipinoToBaybayinFST,
+    TransitionError,
+)
 from altproject.core.ranker import FrequencyRanker
-from itertools import product
-
-from altproject.core.fst import FilipinoToBaybayinFST, BaybayinToFilipinoFST, TransitionError
 from altproject.core.syllable import Syllabifier, SyllableParseError
-from altproject.core.tokenizer import Tokenizer, Token, TokenType
+from altproject.core.tokenizer import Token, Tokenizer, TokenType
 
 
 class Part:
@@ -12,10 +14,13 @@ class Part:
         self.is_parsable = is_parsable
 
 class Pipeline:
-    def from_filipino(self, sentence: str):
-        syllabifier = Syllabifier()
-        fst = FilipinoToBaybayinFST()
+    def __init__(self):
+        self.syllabifier = Syllabifier()
+        self.f2b_fst = FilipinoToBaybayinFST()
+        self.b2f_fst = BaybayinToFilipinoFST()
+        self.ranker = FrequencyRanker()
 
+    def from_filipino(self, sentence: str):
         tokens: list[Token] = Tokenizer.from_filipino(sentence)
 
         parts: list[Part] = []
@@ -26,7 +31,7 @@ class Pipeline:
                 continue
 
             try:
-                syllables = syllabifier.from_word(token)
+                syllables = self.syllabifier.from_word(token)
                 parts.append(Part(syllables, True))
             except SyllableParseError:
                 # Not parsable
@@ -41,7 +46,7 @@ class Pipeline:
                 continue
 
             try:
-                transliterated = fst.from_syllables(part.part)
+                transliterated = self.f2b_fst.from_syllables(part.part)
                 outputs.append(transliterated)
             except TransitionError:
                 # Not transliteratable
@@ -50,7 +55,7 @@ class Pipeline:
         flatten = []
 
         for output in outputs:
-            if type(output) != list:
+            if not isinstance(output, list):
                 flatten.append(str(output))
                 continue
             flatten.extend(output)
@@ -58,9 +63,6 @@ class Pipeline:
         return "".join(flatten)
 
     def from_baybayin(self, sentence: str, top_k: int = 5):
-        fst = BaybayinToFilipinoFST()
-        ranker = FrequencyRanker()
-
         tokens: list[Token] = Tokenizer.from_baybayin(sentence)
         candidates = []
 
@@ -70,12 +72,12 @@ class Pipeline:
                 continue
 
             try:
-                candidate = fst.from_token(token)
+                candidate = self.b2f_fst.from_token(token)
                 candidates.append(candidate)
             except TransitionError:
                 candidates.append({str(token)})
 
-        ranked = ranker.from_sets(candidates, top_k)
+        ranked = self.ranker.from_sets(candidates, top_k)
         ranked = [("".join(r[0]), r[1]) for r in ranked]
 
         return ranked
