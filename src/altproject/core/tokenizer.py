@@ -74,7 +74,7 @@ class Tokenizer:
         pieces = re.split(r"(\s+)", source)
         tokens: list[Token] = []
 
-        is_baybayin = lambda x: (len(x) != 1 and (0x1700 <= ord(x) <= 0x171F))
+        is_baybayin = lambda x: (0x1700 <= ord(x) <= 0x171F)
 
         for piece in pieces:
             if piece.isspace():

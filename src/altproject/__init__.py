@@ -3,5 +3,10 @@ from altproject.pipeline import Pipeline
 
 def main() -> None:
     pipeline = Pipeline()
-    baybayin = pipeline.from_filipino("1, 2, 3, ngayon, kanya kanya na!")
+    user = input(" > ")
+    baybayin = pipeline.from_filipino(user)
+    filipino = pipeline.from_baybayin(baybayin, top_k=10)
     print(baybayin)
+
+    for (f, prob) in filipino:
+        print(f, prob)

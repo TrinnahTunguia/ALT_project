@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
-from altproject.core.tokenizer import Tokenizer
+from altproject.core.tokenizer import Tokenizer, Token
 
 
 class TransitionError(Exception):
@@ -88,7 +88,7 @@ class FilipinoToBaybayinFST:
             # cluster
             for c_char_2, baybayin_2 in self.CONSONANTS.items():
                 state_2 = f"q_onset_{c_char_2}"
-                delta[(state, c_char_2)] = Transition(state_2, baybayin_2)
+                delta[(state, c_char_2)] = Transition(state_2, self.VIRAMA + baybayin_2)
 
             # onset + vowel
             delta[(state, "a")] = Transition("q_nucleus", "")
@@ -109,7 +109,7 @@ class FilipinoToBaybayinFST:
 
             for c_char_2, baybayin_2 in self.CONSONANTS.items():
                 state_coda2 = f"q_coda_{c_char_2}"
-                delta[(state_coda, c_char_2)] = Transition(state_coda2, baybayin_2)
+                delta[(state_coda, c_char_2)] = Transition(state_coda2, self.VIRAMA + baybayin_2)
                 delta[(state_coda2, self.EOS)] = Transition("q_done", self.VIRAMA)
 
         delta[("q_done", self.EOS)] = Transition("q_done", "")
@@ -143,7 +143,7 @@ class FilipinoToBaybayinFST:
         return output
 
 class BaybayinToFilipinoFST:
-    VOWELS: ClassVar[dict[str, str]] = {"ᜀ": "a", "ᜁ": ["e", "i"], "ᜂ": ["o", "u"]}
+    VOWELS: ClassVar[dict[str, list[str]]] = {"ᜀ": ["a"], "ᜁ": ["e", "i"], "ᜂ": ["o", "u"]}
     CONSONANTS: ClassVar[dict[str, str]] = {
         "ᜊ": "b",
         "ᜃ": "k",
@@ -162,6 +162,7 @@ class BaybayinToFilipinoFST:
         "ᜌ": "y",
     }
 
+    EOS = None
     KUDLIT_EI = "\u1712"  # ᜒ
     KUDLIT_OU = "\u1713"  # ᜓ
     VIRAMA = "\u1714"     # ᜔
@@ -178,13 +179,15 @@ class BaybayinToFilipinoFST:
             delta[("q0", baybayin)] = [
                 Transition(state, consonant),
             ]
+            delta[(state, self.EOS)] = [
+                Transition("q0", "a"),
+            ]
 
             for baybayin2, consonant2 in self.CONSONANTS.items():
                 state2 = f"q_{consonant2}"
                 delta[(state, baybayin2)] = [Transition(state2, "a" + consonant2)]
             for baybayin2, vowel in self.VOWELS.items():
-                state2 = f"q_{"".join(vowel)}"
-                delta[(state, baybayin2)] = [Transition(state2, "a" + v) for v in vowel]
+                delta[(state, baybayin2)] = [Transition("q0", "a" + v) for v in vowel]
 
             delta[(state, self.KUDLIT_EI)] = [
                 Transition("q0", "e"),
@@ -198,10 +201,14 @@ class BaybayinToFilipinoFST:
                 Transition("q0", ""),
             ]
 
+        delta[("q0", self.EOS)] = [
+            Transition("q0", ""),
+        ]
+
         self.machine = NondeterministicMealyMachine(
             initial_state="q0",
             delta=delta,
         )
 
-    def from_word(self, word: list[str]) -> list[str]:
-        return self.machine.run(word)
+    def from_token(self, token: Token) -> list[str]:
+        return self.machine.run(token.graphemes + [self.EOS])
