@@ -1,3 +1,4 @@
+from altproject.core.syllable import Syl
 from dataclasses import dataclass
 from typing import ClassVar
 
@@ -118,15 +119,13 @@ class FilipinoToBaybayinFST:
             delta=delta,
         )
 
-    def from_syllable(self, syllable: str) -> str:
+    def from_syllable(self, syllable: Syl) -> str:
         self.machine.reset()
 
         output = ""
+        syl = syllable.as_list() + [self.EOS]
 
-        tokenized = Tokenizer.to_grapheme(syllable)
-
-        for i in range(len(tokenized) + 1):
-            c = tokenized[i] if i != len(tokenized) else self.EOS
+        for c in syl:
             output += self.machine.step(c)
 
         return output
