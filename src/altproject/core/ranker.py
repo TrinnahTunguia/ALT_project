@@ -1,17 +1,20 @@
+import csv
 import math
 from pathlib import Path
-
-import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DATA_PATH = PROJECT_ROOT / "data" / "dataset_cleaned.csv"
 
 class FrequencyRanker:
     def __init__(self):
-        df = pd.read_csv(DATA_PATH, encoding="utf-8")
-        self.rank_lookup = dict(zip(df["word"], df["mean_zipf"]))
+        with open(DATA_PATH, mode="r", newline="", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            self.rank_lookup = {
+                row["word"]: float(row["mean_zipf"])
+                for row in reader
+            }
 
-    def rank(self, word: str) -> float:
+    def _score(self, word: str) -> float:
         return self.rank_lookup.get(word, 1.5)
 
     def _softmax(self, scores: tuple[str, float]) -> dict:
@@ -21,7 +24,7 @@ class FrequencyRanker:
         return [(w, exp / total_exps) for w, exp in exps]
 
     def _rank_set(self, s: set) -> list:
-        scores = [(word, self.rank(word)) for word in s]
+        scores = [(word, self._score(word)) for word in s]
         probs = self._softmax(scores)
         return sorted(probs, key=lambda x: -x[1])
 

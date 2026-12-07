@@ -8,7 +8,7 @@ if TYPE_CHECKING:
 
 
 class SyllableParseError(Exception):
-    def __init__(self, reason: str, word: str | None = None, idx: int | None = None):
+    def __init__(self, reason: str, word: Token | None = None, idx: int | None = None):
         self.reason = reason
         self.word = word
         self.idx = idx
@@ -34,13 +34,13 @@ class Syllabifier:
         self._word = None
         self._idx = -1
 
-    def from_word(self, word: Token) -> list[str]:
-        self._word = word
+    def from_token(self, token: Token) -> list[str]:
+        self._word = token
         self._idx = -1
         return self._parse_word()
 
-    def from_words(self, words: list[Token]) -> list[list[str]]:
-        return [self.from_word(word) for word in words] 
+    def from_tokens(self, words: list[Token]) -> list[list[str]]:
+        return [self.from_token(word) for word in words] 
 
     def _peek(self, k=1) -> str | None:
         if (self._idx + k) >= len(self._word):

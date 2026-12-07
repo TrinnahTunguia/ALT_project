@@ -31,8 +31,9 @@ class Pipeline:
                 continue
 
             try:
-                syllables = self.syllabifier.from_word(token)
+                syllables = self.syllabifier.from_token(token)
                 parts.append(Part(syllables, True))
+                print(syllables)
             except SyllableParseError:
                 # Not parsable
                 parts.append(Part(token, False))

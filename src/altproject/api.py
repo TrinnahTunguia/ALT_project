@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from altproject.pipeline import Pipeline
@@ -6,6 +7,13 @@ from altproject.pipeline import Pipeline
 app = FastAPI(title="Baybayin Transliteration API")
 pipeline = Pipeline()
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Request models
 class TransliterationRequest(BaseModel):
