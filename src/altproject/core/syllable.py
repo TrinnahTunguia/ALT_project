@@ -19,6 +19,20 @@ class SyllableParseError(Exception):
         super().__init__(message)
 
 # Token syllabifier
+# Clusters are from Magpale, T. (2026). Probabilistic gender indexing in Filipino names: a Maximum Entropy analysis of phonotactic structure. Folia Linguistica. https://doi.org/10.1515/flin-2026-0041
+# According to Magpale (2026), onset clusters are of the form {stop/nasal, liquid/slide}
+
+# S -> Token
+# Word -> Syllable Word | Syllable
+# Syllable -> Onset Nucleus Coda
+# Onset -> ε | K | Cluster
+# Nucleus -> P
+# Coda -> ε | K | K K | K K K
+# K_stop -> p | b | t | d | k | g | m | n
+# K_glide -> y | w | r | l
+# Cluster -> K_stop | K_glide
+# P -> a | e | i | o | u
+# K -> b | c | d | f | g | h | j | k | l | m | n | ng | ñ | p | q | r | s | t | v | w | x | y | z
 class Syllabifier:
     PATINIG: ClassVar = {
         "a", "e", "i", "o", "u",
@@ -74,15 +88,6 @@ class Syllabifier:
         raise SyllableParseError(reason, word = self._word, idx = self._idx)
 
     def _parse_word(self):
-        # S -> Token
-        # Word -> Syllable Word | Syllable
-        # Syllable -> Onset Nucleus Coda
-        # Onset -> ε | K | Cluster
-        # Nucleus -> P
-        # Coda -> ε | K | K K | K K K
-        # Cluster -> bl | br | dr | dy | fl | fr | gl | gr | kl | kr | kw | pl | pr | pw | py | sw | sy | tr | ts | tw | ty
-        # P -> a | e | i | o | u
-        # K -> b | c | d | f | g | h | j | k | l | m | n | ng | ñ | p | q | r | s | t | v | w | x | y | z
         syllables = []
 
         while self._peek() is not None:

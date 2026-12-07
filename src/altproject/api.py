@@ -1,3 +1,6 @@
+import multiprocessing
+
+import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -54,3 +57,10 @@ def baybayin_to_filipino(request: BaybayinRequest):
         "input": request.text,
         "candidates": [list(candidate) for candidate in result]
     }
+
+def main():
+    multiprocessing.freeze_support()
+    uvicorn.run(app, host="127.0.0.1", port=8000, reload=False, workers=1)
+
+if __name__ == "__main__":
+    main()

@@ -82,13 +82,12 @@ class FilipinoToBaybayinFST:
             delta[("q0", v_char)] = Transition("q_nucleus", baybayin)
 
         for c_char, baybayin in self.CONSONANTS.items():
-            state = f"q_onset_{c_char}"
+            state = "q_onset"
             delta[("q0", c_char)] = Transition(state, baybayin)
 
             # cluster
             for c_char_2, baybayin_2 in self.CONSONANTS.items():
-                state_2 = f"q_onset_{c_char_2}"
-                delta[(state, c_char_2)] = Transition(state_2, self.VIRAMA + baybayin_2)
+                delta[(state, c_char_2)] = Transition(state, self.VIRAMA + baybayin_2)
 
             # onset + vowel
             delta[(state, "a")] = Transition("q_nucleus", "")
@@ -101,16 +100,15 @@ class FilipinoToBaybayinFST:
 
         # coda
         for c_char, baybayin in self.CONSONANTS.items():
-            state_coda = f"q_coda_{c_char}"
-            delta[("q_nucleus", c_char)] = Transition(f"q_coda_{c_char}", baybayin)
-            delta[(f"q_coda_{c_char}", self.EOS)] = Transition("q_done", self.VIRAMA)
+            state_coda = "q_coda"
+            delta[("q_nucleus", c_char)] = Transition(state_coda, baybayin)
+            delta[("q_coda", self.EOS)] = Transition("q_done", self.VIRAMA)
 
             # coda cluster
 
             for c_char_2, baybayin_2 in self.CONSONANTS.items():
-                state_coda2 = f"q_coda_{c_char_2}"
-                delta[(state_coda, c_char_2)] = Transition(state_coda2, self.VIRAMA + baybayin_2)
-                delta[(state_coda2, self.EOS)] = Transition("q_done", self.VIRAMA)
+                delta[(state_coda, c_char_2)] = Transition(state_coda, self.VIRAMA + baybayin_2)
+            delta[(state_coda, self.EOS)] = Transition("q_done", self.VIRAMA)
 
         delta[("q_done", self.EOS)] = Transition("q_done", "")
         delta[("q_nucleus", self.EOS)] = Transition("q_done", "")
@@ -175,7 +173,7 @@ class BaybayinToFilipinoFST:
             ]
 
         for baybayin, consonant in self.CONSONANTS.items():
-            state = f"q_{consonant}"
+            state = "q_c"
             delta[("q0", baybayin)] = [
                 Transition(state, consonant),
             ]
@@ -184,8 +182,7 @@ class BaybayinToFilipinoFST:
             ]
 
             for baybayin2, consonant2 in self.CONSONANTS.items():
-                state2 = f"q_{consonant2}"
-                delta[(state, baybayin2)] = [Transition(state2, "a" + consonant2)]
+                delta[(state, baybayin2)] = [Transition(state, "a" + consonant2)]
             for baybayin2, vowel in self.VOWELS.items():
                 delta[(state, baybayin2)] = [Transition("q0", "a" + v) for v in vowel]
 
