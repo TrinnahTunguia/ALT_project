@@ -1,6 +1,7 @@
 <script lang="ts">
     import { Button, ConnectedButtons, Card, TextFieldMultiline, Divider } from "m3-svelte";
     import DarkModeToggle from "#lib/components/DarkModeToggle.svelte";
+    import Keyboard from "#lib/components/Keyboard.svelte";
 
     const API_URL = "http://127.0.0.1:8000"
 
@@ -137,7 +138,6 @@
     {#if currentMode == TransliterationMode.BayToFil && candidates.length > 0}
     <div class="h-3"></div>
     <Card variant="filled">
-        <div class="text-lg">Candidates</div>
         <div class="flex flex-col p-2">
             <div class="flex flex-col gap-2">
                 {#each candidates as [word, prob], i}
