@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Button, ConnectedButtons, Card, TextFieldMultiline, Divider, BottomSheet, Icon, addBadge } from "m3-svelte";
+    import { Button, ConnectedButtons, Card, TextFieldMultiline, Divider, BottomSheet, Icon, addBadge, pathFlower, pathBurst, pathSoftBurst } from "m3-svelte";
     import DarkModeToggle from "#lib/components/DarkModeToggle.svelte";
     import Keyboard from "#lib/components/Keyboard.svelte";
     import CandidateList from "@ktibow/iconset-material-symbols/list";
@@ -18,10 +18,20 @@
     let top_k = $state(5);
     let candidates = $state([]);
     let openCandidates = $state(false);
+    let spinSvg = $state(0);
 
     function setMachineText(text: string) {
         openCandidates = false;
         machineText = text;
+    }
+
+    function handleCandidateClick() {
+        openCandidates = !openCandidates;
+
+        if(openCandidates)
+            spinSvg = 90;
+        else
+            spinSvg = 0;
     }
 
     async function transliterate(text: string) {
@@ -123,11 +133,18 @@
                 </div>
                 <div class="flex justify-end px-5">
                     {#if currentMode == TransliterationMode.BayToFil}
-                        <Button variant="outlined" onclick={() => openCandidates = true}>
+                        <button class="m3-container m3-layer cursor-pointer" onclick={() => handleCandidateClick()}>
                             <div class="relative inline-flex h-3 w-2 items-center justify-center">
-                                <Icon icon={addBadge(CandidateList, candidates.length)} />
+                                <svg
+                                    class="absolute w-10 h-10 starting:rotate-90 rotate-0 transition-transform duration-500"
+                                    style="transform: rotate({spinSvg}deg);"
+                                    viewBox={"0 0 380 380"}
+                                >
+                                    <path d={pathSoftBurst} fill="var(--m3c-primary)" />
+                                </svg>
+                                <Icon class="relative z-10" color="var(--m3c-surface-container-low)" icon={addBadge(CandidateList, candidates.length)} size={18} />
                             </div>
-                        </Button>
+                        </button>
                     {/if}
                 </div>
             </div>
@@ -153,11 +170,9 @@
 </div>
 
 {#if openCandidates}
-    <BottomSheet close={() => openCandidates = false}>
+    <BottomSheet close={() => handleCandidateClick()}>
         {#if candidates.length == 0}
             <span>No transliterations yet!</span>
-        {:else}
-            <span>Candidates</span>
         {/if}
         <div class="flex flex-col p-2">
             <div class="flex flex-col gap-2">
@@ -165,7 +180,7 @@
                     <button
                         type="button"
                         style:transition-delay={`${50 * i}ms`}
-                        class="transition-all duration-500 starting:-translate-x-5 translate-x-0m3-container m3-layer lines-2 p-1 px-5 rounded-md cursor-pointer"
+                        class="transition-all duration-500 starting:-translate-x-5 translate-x-0 m3-container m3-layer lines-2 p-1 px-5 rounded-md cursor-pointer"
 
                         onclick={() => setMachineText(word)}
                     >

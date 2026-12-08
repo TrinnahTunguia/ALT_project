@@ -69,7 +69,7 @@
 </script>
 
 <div class="flex items-center justify-center py-2">
-    <Card variant="elevated">
+    <Card variant="filled">
     <div class="p-2 max-w-200">
         <div class="grid grid-cols-7 grid-rows-3 gap-2">
             {#each consonants as consonant, i}

@@ -85,6 +85,7 @@ class Syllabifier:
     def from_tokens(self, words: list[Token]) -> list[list[Syl]]:
         return [self.from_token(word) for word in words] 
 
+    # Word -> Onset Nucleus Tail
     def _parse_word(self) -> list[Syl]:
         if not self._word:
             return []
@@ -97,6 +98,7 @@ class Syllabifier:
 
         return syllables
 
+    # Onset -> ε | K | Cluster
     def _parse_onset(self) -> str:
         c1 = self._peek(1)
         c2 = self._peek(2)
@@ -113,12 +115,14 @@ class Syllabifier:
         self._next()
         return [c1]
 
+    # Nucleus -> P
     def _parse_nucleus(self):
         # 1st rule
         c = self._next()
         self._expect(self._is_patinig(c), "Expected nucleus to be patinig")
         return c
 
+    # Tail -> CodaOnset2 P Tail | CodaOnset_mn P Tail | CodaOnset P Tail | Onset P Tail | P Tail | Coda | ε
     def _parse_tail(self, onset: str, nucleus: str, syls: list[Syl]):
         cluster = []
 
@@ -141,7 +145,7 @@ class Syllabifier:
             self._parse_tail(cluster, next_nucleus, syls)
             return
 
-        # Tail -> Coda | empty
+        # Tail -> Coda | ε
         if self._idx >= (len(self._word) - 1):
             coda = cluster
             syls.append(Syl(onset, nucleus, coda))

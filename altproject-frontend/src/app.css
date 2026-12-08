@@ -71,3 +71,27 @@
     --m3c-on-error-container-subtle: light-dark(#842209, #ff9a82);
   }
 }
+
+* {
+    scrollbar-color: var(--m3c-surface-container) transparent;
+    scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--m3c-primary);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--m3c-primary);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--m3c-primary);
+}
