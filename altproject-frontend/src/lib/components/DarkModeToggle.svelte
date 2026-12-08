@@ -31,7 +31,7 @@
 </script>
 
 <Button variant="outlined" square={false} onclick={() => toggle()}>
-    <div class="relateive inline-flex h-3 w-2 items-center justify-center">
+    <div class="relative inline-flex h-3 w-2 items-center justify-center">
         <div class={
             `absolute transition-all duration-300 ease-in-out ${
                 isDark ? "translate-y-0 opacity-100" : "-translate-y-5 opacity-0"

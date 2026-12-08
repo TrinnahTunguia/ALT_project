@@ -1,7 +1,8 @@
 <script lang="ts">
-    import { Button, ConnectedButtons, Card, TextFieldMultiline, Divider } from "m3-svelte";
+    import { Button, ConnectedButtons, Card, TextFieldMultiline, Divider, BottomSheet, Icon, addBadge } from "m3-svelte";
     import DarkModeToggle from "#lib/components/DarkModeToggle.svelte";
     import Keyboard from "#lib/components/Keyboard.svelte";
+    import CandidateList from "@ktibow/iconset-material-symbols/list";
 
     const API_URL = "http://127.0.0.1:8000"
 
@@ -16,8 +17,10 @@
     let machineText = $state("");
     let top_k = $state(5);
     let candidates = $state([]);
+    let openCandidates = $state(false);
 
     function setMachineText(text: string) {
+        openCandidates = false;
         machineText = text;
     }
 
@@ -88,56 +91,74 @@
 
 <div class="p-2 flex flex-col items-center justify-center">
 
-    <div class="h-20"></div>
+    <div class="h-10"></div>
 
     <div class="w-full max-w-5xl">
-    <Card variant="filled">
-        <div class="w-full flex items-center justify-center">
-            <div class="w-80 md:w-100 text-center">
-                <ConnectedButtons>
-                    <Button
-                        size="m"
-                        label
-                    >
-                        <input
-                            type="radio"
-                            value={TransliterationMode.FilToBay}
-                            bind:group={currentMode}
-                        />Filipino to Baybayin
-                    </Button>
-                    <Button
-                        size="m"
-                        label
-                    >
-                        <input
-                            type="radio"
-                            value={TransliterationMode.BayToFil}
-                            bind:group={currentMode}
-                        />Baybayin to Filipino
-                    </Button>
-                </ConnectedButtons>
+        <Card variant="filled">
+            <div class="w-full grid grid-cols-[1fr_auto_1fr] items-center justify-center">
+                <div></div>
+                <div class="w-80 md:w-100 text-center">
+                    <ConnectedButtons>
+                        <Button
+                            size="m"
+                            label
+                        >
+                            <input
+                                type="radio"
+                                value={TransliterationMode.FilToBay}
+                                bind:group={currentMode}
+                            />Filipino to Baybayin
+                        </Button>
+                        <Button
+                            size="m"
+                            label
+                        >
+                            <input
+                                type="radio"
+                                value={TransliterationMode.BayToFil}
+                                bind:group={currentMode}
+                            />Baybayin to Filipino
+                        </Button>
+                    </ConnectedButtons>
+                </div>
+                <div class="flex justify-end px-5">
+                    {#if currentMode == TransliterationMode.BayToFil}
+                        <Button variant="outlined" onclick={() => openCandidates = true}>
+                            <div class="relative inline-flex h-3 w-2 items-center justify-center">
+                                <Icon icon={addBadge(CandidateList, candidates.length)} />
+                            </div>
+                        </Button>
+                    {/if}
+                </div>
             </div>
-        </div>
 
-        <div class="w-full flex flex-row flex-wrap items-stretch gap-2 p-3">
-            <div class="flex-1 field-wrapper">
-                <TextFieldMultiline
-                    label={(currentMode == TransliterationMode.FilToBay) ? "Filipino" : "Baybayin"}
-                    bind:value={userText}
-                />
+            <div class="w-full flex flex-row flex-wrap items-stretch gap-2 p-3">
+                <div class="flex-1 field-wrapper">
+                    <TextFieldMultiline
+                        label={(currentMode == TransliterationMode.FilToBay) ? "Filipino" : "Baybayin"}
+                        bind:value={userText}
+                    />
+                </div>
+                <div class="flex-1 field-wrapper">
+                    <TextFieldMultiline
+                        label={(currentMode == TransliterationMode.FilToBay) ? "Baybayin" : "Filipino"}
+                        bind:value={machineText}
+                        readonly
+                    />
+                </div>
             </div>
-            <div class="flex-1 field-wrapper">
-                <TextFieldMultiline
-                    label={(currentMode == TransliterationMode.FilToBay) ? "Baybayin" : "Filipino"}
-                    bind:value={machineText}
-                    readonly
-                />
-            </div>
-        </div>
-    </Card>
-    {#if currentMode == TransliterationMode.BayToFil && candidates.length > 0}
-    <div class="h-3"></div>
-    <Card variant="filled">
+        </Card>
+        <Keyboard bind:output={userText} />
+    </div>
+</div>
+
+{#if openCandidates}
+    <BottomSheet close={() => openCandidates = false}>
+        {#if candidates.length == 0}
+            <span>No transliterations yet!</span>
+        {:else}
+            <span>Candidates</span>
+        {/if}
         <div class="flex flex-col p-2">
             <div class="flex flex-col gap-2">
                 {#each candidates as [word, prob], i}
@@ -146,7 +167,7 @@
                         style:transition-delay={`${50 * i}ms`}
                         class="transition-all duration-500 starting:-translate-x-5 translate-x-0m3-container m3-layer lines-2 p-1 px-5 rounded-md cursor-pointer"
 
-                                onclick={() => setMachineText(word)}
+                        onclick={() => setMachineText(word)}
                     >
                         <div class="text-lg w-full text-left">
                             {word}
@@ -155,16 +176,13 @@
                         </div>
                     </button>
                     {#if i < (candidates.length - 1)}
-                    <Divider />
+                        <Divider />
                     {/if}
                 {/each}
             </div>
         </div>
-    </Card>
-    {/if}
-    </div>
-</div>
-
+    </BottomSheet>
+{/if}
 
 <style>
     .field-wrapper :global(.m3-container) {
